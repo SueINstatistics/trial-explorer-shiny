@@ -11,7 +11,7 @@ library(DT)
 
 source("R/helpers.R")
 
-if (!file.exists("data/adam.rds")) source("R/prep_data.R")
+if (!file.exists("data/adam.rds")) source("scripts/prep_data.R")
 adam <- readRDS("data/adam.rds")
 ADSL <- adam$adsl; ADAE <- adam$adae; ADTTE <- adam$adtte
 ARMS <- levels(ADSL$TRT01A)
@@ -53,7 +53,9 @@ ui <- page_navbar(
     ),
     layout_columns(
       col_widths = c(7, 5),
-      card(card_header("Demographics & baseline"), DTOutput("demog"), full_screen = TRUE),
+      card(card_header("Demographics & baseline",
+                       downloadButton("dl_demog", "CSV", class = "btn-sm float-end")),
+           DTOutput("demog"), full_screen = TRUE),
       card(card_header("Age at baseline"), plotlyOutput("age_plot"), full_screen = TRUE)
     ),
     card(card_header("Disposition"), plotlyOutput("dispo", height = "280px"), full_screen = TRUE)
@@ -61,10 +63,18 @@ ui <- page_navbar(
 
   nav_panel("Adverse events",
     layout_columns(
-      fill = FALSE, col_widths = c(4, 4, 4),
+      fill = FALSE, col_widths = c(3, 3, 3, 3),
       selectInput("ae_trt", "Compare vs placebo", ARMS[-1], selected = "Xanomeline High Dose"),
       sliderInput("ae_top", "Top N preferred terms", 5, 30, 15, step = 1),
-      selectInput("ae_sev", "Severity", c("All", "MILD", "MODERATE", "SEVERE"), "All")
+      tagList(
+        selectInput("ae_sev", "Severity", c("All", sev_levels), "All"),
+        radioButtons("ae_sev_mode", NULL, inline = TRUE,
+                     c("Worst per subject" = "worst", "Any event" = "any"))
+      ),
+      tagList(
+        checkboxInput("ae_fdr", "Volcano: FDR-adjusted p (BH)", FALSE),
+        downloadButton("dl_ae", "AE table (CSV)", class = "btn-sm")
+      )
     ),
     layout_columns(
       col_widths = c(6, 6),
@@ -79,9 +89,12 @@ ui <- page_navbar(
       col_widths = c(8, 4),
       card(card_header("Time to first dermatologic event (KM)"),
            checkboxInput("km_ci", "Show 95% CI", TRUE),
-           plotlyOutput("km", height = "480px"), full_screen = TRUE),
+           plotlyOutput("km", height = "480px"),
+           p(class = "small fw-semibold mb-1 mt-2", "Number at risk"),
+           tableOutput("km_risk"), full_screen = TRUE),
       card(card_header("Summary"), tableOutput("km_tab"),
-           p(class = "text-muted small", "HR from Cox model vs placebo, unadjusted. Median = NA when < 50% had an event."))
+           p(class = "text-muted small", "HR from Cox model vs placebo, unadjusted. Median = NA when < 50% had an event."),
+           textOutput("km_logrank"))
     )
   ),
 
@@ -100,24 +113,28 @@ server <- function(input, output, session) {
   })
   adae_f <- reactive({
     d <- ADAE %>% filter(USUBJID %in% adsl_f()$USUBJID)
-    if (input$ae_sev != "All") d <- d %>% filter(AESEV == input$ae_sev)
-    d
+    filter_severity(d, input$ae_sev, input$ae_sev_mode)
   })
 
   ## value boxes
   output$vb_n <- renderText(nrow(adsl_f()))
   output$vb_comp <- renderText(sprintf("%.0f%%", 100 * mean(adsl_f()$COMP24FL == "Y")))
   output$vb_ae <- renderText({
-    n <- n_distinct(ADAE$USUBJID[ADAE$USUBJID %in% adsl_f()$USUBJID])
+    n <- n_distinct(adae_f()$USUBJID)
     sprintf("%d (%.0f%%)", n, 100 * n / nrow(adsl_f()))
   })
-  output$vb_sae <- renderText(sum(ADAE$AESER[ADAE$USUBJID %in% adsl_f()$USUBJID] == "Y"))
+  output$vb_sae <- renderText(sum(adae_f()$AESER == "Y"))
 
   ## overview
   output$demog <- renderDT({
     datatable(demog_table(adsl_f()), rownames = FALSE, options = list(dom = "t", pageLength = 50, ordering = FALSE),
               class = "compact stripe")
   })
+
+  output$dl_demog <- downloadHandler(
+    filename = function() "demographics.csv",
+    content = function(f) write.csv(demog_table(adsl_f()), f, row.names = FALSE)
+  )
 
   output$age_plot <- renderPlotly({
     d <- adsl_f()
@@ -152,8 +169,20 @@ server <- function(input, output, session) {
     ae_compare(adae_f(), adsl_f(), input$ae_trt)
   })
 
+  output$dl_ae <- downloadHandler(
+    filename = function() paste0("ae_", gsub(" ", "_", tolower(input$ae_trt)), "_vs_placebo.csv"),
+    content = function(f) {
+      d <- ae_cmp() %>% arrange(pval) %>%
+        transmute(SOC = AEBODSYS, PT = AEDECOD, n_trt = a, pct_trt = round(100 * p_trt, 1),
+                  n_pbo = b, pct_pbo = round(100 * p_ref, 1), risk_diff_pts = round(100 * rd, 1),
+                  fisher_p = signif(pval, 3), bh_q = signif(qval, 3))
+      write.csv(d, f, row.names = FALSE)
+    }
+  )
+
   output$butterfly <- renderPlotly({
     d <- ae_cmp() %>% arrange(desc(p_trt + p_ref)) %>% head(input$ae_top)
+    tk <- butterfly_ticks(100 * max(c(d$p_trt, d$p_ref), 0))
     d$AEDECOD <- factor(d$AEDECOD, levels = rev(d$AEDECOD))
     plot_ly(d, y = ~AEDECOD) %>%
       add_bars(x = ~-100 * p_ref, name = "Placebo", marker = list(color = arm_cols["Placebo"]),
@@ -162,7 +191,7 @@ server <- function(input, output, session) {
                text = ~sprintf("%s: %d (%.1f%%)", short_arm[input$ae_trt], a, 100 * p_trt), hoverinfo = "text",
                textposition = "none") %>%
       layout(barmode = "relative", bargap = 0.25,
-             xaxis = list(title = "% subjects", tickvals = seq(-60, 60, 10), ticktext = abs(seq(-60, 60, 10)),
+             xaxis = list(title = "% subjects", tickvals = tk$tickvals, ticktext = tk$ticktext, range = tk$range,
                           zeroline = TRUE, zerolinecolor = "#555"),
              yaxis = list(title = "")) %>%
       plotly_clean()
@@ -170,20 +199,21 @@ server <- function(input, output, session) {
 
   output$volcano <- renderPlotly({
     d <- ae_cmp() %>% filter(n_tot >= 2)
-    d$lp <- -log10(d$pval)
-    d$sig <- d$pval < 0.05
+    d$p_use <- if (isTRUE(input$ae_fdr)) d$qval else d$pval
+    d$lp <- -log10(d$p_use)
+    d$sig <- d$p_use < 0.05
     plot_ly(d, x = ~100 * rd, y = ~lp, type = "scatter", mode = "markers",
             color = ~AEBODSYS, colors = colorRampPalette(c("#2A9D8F", "#E9C46A", "#F4A261", "#C03A51", "#6D597A", "#457B9D"))(n_distinct(d$AEBODSYS)),
             size = ~n_tot, sizes = c(12, 70),
             marker = list(opacity = 0.8),
-            text = ~sprintf("<b>%s</b><br>%s<br>%s: %.1f%% | PBO: %.1f%%<br>RD = %.1f pts, p = %.3g",
-                            AEDECOD, AEBODSYS, short_arm[input$ae_trt], 100 * p_trt, 100 * p_ref, 100 * rd, pval),
+            text = ~sprintf("<b>%s</b><br>%s<br>%s: %.1f%% | PBO: %.1f%%<br>RD = %.1f pts, p = %.3g, q (BH) = %.3g",
+                            AEDECOD, AEBODSYS, short_arm[input$ae_trt], 100 * p_trt, 100 * p_ref, 100 * rd, pval, qval),
             hoverinfo = "text") %>%
       add_annotations(data = d %>% filter(sig) %>% arrange(pval) %>% head(8),
                       x = ~100 * rd, y = ~lp, text = ~AEDECOD, showarrow = TRUE, arrowsize = 0.5, ax = 25, ay = -25,
                       font = list(size = 11)) %>%
       layout(xaxis = list(title = "Risk difference vs placebo (% points)", zeroline = TRUE),
-             yaxis = list(title = "-log10(Fisher p)"),
+             yaxis = list(title = if (isTRUE(input$ae_fdr)) "-log10(BH q)" else "-log10(Fisher p)"),
              shapes = list(list(type = "line", x0 = 0, x1 = 1, xref = "paper", y0 = -log10(0.05), y1 = -log10(0.05),
                                 line = list(dash = "dot", color = "#999"))),
              showlegend = FALSE) %>%
@@ -240,14 +270,25 @@ server <- function(input, output, session) {
     if (is.null(dim(tb))) tb <- t(tb)
     out <- data.frame(Arm = short_arm[sub("TRTA=", "", rownames(tb))], N = tb[, "n.max"], Events = tb[, "events"],
                       `Median (d)` = tb[, "median"], check.names = FALSE)
-    out$`HR vs PBO` <- "-"
-    if ("Placebo" %in% d$TRTA && nlevels(d$TRTA) > 1) {
-      cx <- coxph(Surv(AVAL, 1 - CNSR) ~ relevel(TRTA, "Placebo"), data = d)
-      hr <- exp(cbind(coef(cx), confint(cx)))
-      out$`HR vs PBO`[-1] <- sprintf("%.2f (%.2f-%.2f)", hr[, 1], hr[, 2], hr[, 3])
-    }
+    out$`HR vs PBO` <- unname(cox_hr_vs_placebo(d)[sub("TRTA=", "", rownames(tb))])
     out
   }, striped = TRUE, digits = 0)
+
+  output$km_risk <- renderTable({
+    fit <- survfit(Surv(AVAL, 1 - CNSR) ~ TRTA, data = tte_f())
+    rt <- risk_table(fit, seq(0, 200, 25))
+    rt$arm <- short_arm[rt$arm]
+    names(rt)[1] <- "Day"
+    rt
+  }, striped = TRUE, digits = 0, spacing = "xs")
+
+  output$km_logrank <- renderText({
+    d <- tte_f()
+    if (nlevels(d$TRTA) < 2) return("")
+    lr <- survdiff(Surv(AVAL, 1 - CNSR) ~ TRTA, data = d)
+    p <- pchisq(lr$chisq, df = length(lr$n) - 1, lower.tail = FALSE)
+    if (p < 1e-4) "Log-rank p < 0.0001" else sprintf("Log-rank p = %.2g", p)
+  })
 }
 
 shinyApp(ui, server)
