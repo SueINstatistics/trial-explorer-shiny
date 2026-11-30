@@ -1,0 +1,56 @@
+name: Deploy shinylive app to GitHub Pages
+# builds data/adam.rds from the xpt files with native R, then exports only what the app
+# needs (app.R, R/, data/adam.rds) to a static WebAssembly site
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: |
+            any::shinylive
+            any::haven
+            any::dplyr
+      - name: Build data/adam.rds
+        run: Rscript scripts/prep_data.R
+      - name: Stage app files
+        run: |
+          mkdir -p _app/data
+          cp app.R _app/
+          cp -r R _app/
+          cp data/adam.rds _app/data/
+      - name: Export to static site
+        run: shinylive::export("_app", "_site")
+        shell: Rscript {0}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
