@@ -1,6 +1,6 @@
 # Trial Explorer: interactive Shiny dashboard for clinical trial data
 
-**Live app: https://xxxisuuu.github.io/trial-explorer-shiny/** (runs in your browser with shinylive; the first load takes a little while)
+**Live app: https://sueinstatistics.github.io/trial-explorer-shiny/** (runs in your browser with shinylive; the first load takes a little while)
 
 A small Shiny app for exploring a phase 2 trial in ADaM format: demographics, disposition, adverse events and time-to-event, with filters that apply across all tabs.
 
