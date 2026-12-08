@@ -44,8 +44,13 @@ fit_mmrm <- function(d) {
 }
 
 # 3x3 cov matrix out of the gls fit (visit order = ADAS_VIS)
+# built from the corSymm coefs directly. corMatrix()[[1]] only works if the
+# first subject happens to have all 3 visits, which is luck not a guarantee
 mmrm_sigma <- function(fit) {
-  R <- as.matrix(nlme::corMatrix(fit$modelStruct$corStruct)[[1]])
+  k <- length(ADAS_VIS)
+  R <- diag(k)
+  R[lower.tri(R)] <- coef(fit$modelStruct$corStruct, unconstrained = FALSE)
+  R[upper.tri(R)] <- t(R)[upper.tri(R)]
   w <- coef(fit$modelStruct$varStruct, unconstrained = FALSE, allCoef = TRUE)
   s <- fit$sigma * w[ADAS_VIS]
   diag(s) %*% R %*% diag(s)
@@ -140,8 +145,9 @@ impute_once <- function(d, fit, arm_lv, method = "MAR", beta = NULL, Sig = NULL)
 
 # draw params from approx posterior: beta ~ N(bhat, V), Sigma ~ inv-wishart around Sighat
 # not a full gibbs sampler like rbmi but close enough for a sensitivity check
+# (chol not MASS::mvrnorm, mvrnorm uses eigen() so draws change across BLAS builds)
 draw_params <- function(fit, n_subj) {
-  b <- MASS::mvrnorm(1, coef(fit), vcov(fit))
+  b <- coef(fit) + drop(rnorm(length(coef(fit))) %*% chol(vcov(fit)))
   S <- mmrm_sigma(fit)
   W <- stats::rWishart(1, n_subj, solve(S) / n_subj)[, , 1]
   list(beta = b, Sig = solve(W))

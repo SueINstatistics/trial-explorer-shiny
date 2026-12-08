@@ -32,7 +32,7 @@ adtte <- read_xpt("data/adtte.xpt") %>%
 stopifnot(all(adae$USUBJID %in% adsl$USUBJID))
 cat("adsl", nrow(adsl), "| adae", nrow(adae), "| adtte", nrow(adtte), "\n")
 
-# ---- ADAS-Cog missing data bits (takes ~1 min, MI is slow-ish) ----
+# ---- ADAS-Cog missing data bits (takes ~1-2 min, MI is slow-ish) ----
 source("R/helpers.R")          # short_arm
 source("scripts/missing_data.R")
 adqs <- zap_labels(read_xpt("data/adqsadas.xpt"))
@@ -54,10 +54,9 @@ res <- list(
   LOCF = cbind(ancova24(locf, arm_lv), method = "LOCF (CSR)"),
   MMRM = cbind(mmrm_wk24(fit, arm_lv), method = "MMRM (MAR)")
 )
-set.seed(2024)
 imps <- list()
 for (m in c("MAR", "J2R", "CR", "CIR")) {
-  imps[[m]] <- impute_m(d, fit, arm_lv, m, M = 50, seed = 2024)
+  imps[[m]] <- impute_m(d, fit, arm_lv, m, M = 100, seed = 2024)   # 100 so MC error is small vs the SEs
   res[[m]] <- cbind(pool_imps(imps[[m]], arm_lv), method = paste0("MI ", m))
 }
 # LOCF row needs CI + p too
