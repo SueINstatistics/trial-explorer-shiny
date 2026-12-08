@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.2.0 (2026-12-08)
+
+### New: Missing data tab
+- ADAS-Cog week 24 change re-analysed with MMRM (MAR), MI under MAR / J2R / CR / CIR, and a delta-adjusted tipping point grid, next to the original LOCF result.
+- Plots: % observed by visit, mean change by dropout pattern, forest plot by method, tipping point heatmap with a plain English summary.
+- Analysis code in `scripts/missing_data.R`, precomputed in `prep_data.R` (the app doesnt need nlme at runtime).
+- Smoke test covers the new outputs and checks MI MAR lands close to the MMRM.
+
 ## v1.1.0 (2026-11-30)
 
 ### Safety summaries
