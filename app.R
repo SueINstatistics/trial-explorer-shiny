@@ -14,6 +14,7 @@ source("R/helpers.R")
 if (!file.exists("data/adam.rds")) source("scripts/prep_data.R")
 adam <- readRDS("data/adam.rds")
 ADSL <- adam$adsl; ADAE <- adam$adae; ADTTE <- adam$adtte
+ADAS <- adam$adas   # precomputed in scripts/prep_data.R (MI is too slow to run in the browser)
 ARMS <- levels(ADSL$TRT01A)
 
 thm <- bs_theme(version = 5, bg = "#FBFAF7", fg = "#1F2430", primary = "#C03A51",
@@ -96,6 +97,45 @@ ui <- page_navbar(
            p(class = "text-muted small", "HR from Cox model vs placebo, unadjusted. Median = NA when < 50% had an event."),
            textOutput("km_logrank"))
     )
+  ),
+
+  nav_panel("Missing data",
+    p(class = "text-muted small mt-2",
+      "ADAS-Cog (11) change from baseline at week 24, efficacy population. The CSR used LOCF, but a lot of ",
+      "xanomeline pts dropped out early (mostly skin AEs), so this page checks if the conclusion depends on that choice. ",
+      "Results are precomputed on the full population, the sidebar filters dont apply here."),
+    layout_columns(
+      col_widths = c(5, 7),
+      card(card_header("Who is still observed"), plotlyOutput("md_obs", height = "340px"), full_screen = TRUE),
+      card(card_header("Mean change by dropout pattern"), plotlyOutput("md_traj", height = "340px"), full_screen = TRUE)
+    ),
+    layout_columns(
+      col_widths = c(7, 5),
+      card(card_header("Week 24 difference vs placebo, by method"),
+           plotlyOutput("md_forest", height = "420px"), full_screen = TRUE),
+      card(card_header("What the methods assume"),
+           tags$ul(class = "small",
+             tags$li(tags$b("LOCF:"), " carry the last score forward. treats a dropout as if they froze, which in a progressive disease flatters whoever drops out most."),
+             tags$li(tags$b("MMRM / MI MAR:"), " dropouts would have kept following the trajectory of similar pts still on their arm."),
+             tags$li(tags$b("J2R (jump to reference):"), " after dropout they look like placebo pts straight away."),
+             tags$li(tags$b("CR (copy reference):"), " their whole profile is modelled as placebo, so the earlier benefit is undone too."),
+             tags$li(tags$b("CIR (copy increments):"), " they keep the gap they had at their last visit, then progress like placebo.")
+           ),
+           p(class = "small text-muted", "MI = 50 imputations, approx bayesian draws from the MMRM, pooled with Rubin's rules. ",
+             "Reference-based Rubin variance is known to be a bit conservative. ",
+             "Hand-rolled (nlme + MASS) since rbmi doesnt run in webR, see scripts/missing_data.R."))
+    ),
+    card(card_header("Tipping point (delta adjustment on MI MAR)"),
+         layout_columns(
+           col_widths = c(3, 9),
+           tagList(
+             selectInput("md_arm", "Active arm", ARMS[-1], selected = "Xanomeline High Dose"),
+             p(class = "small text-muted", "Imputed week 24 values get shifted by delta. Higher ADAS-Cog = worse, ",
+               "so a negative delta on the drug arm means dropouts did better than MAR predicts.")
+           ),
+           tagList(plotlyOutput("md_tip", height = "380px"),
+                   div(class = "alert alert-light small mt-2 mb-0", textOutput("md_tip_txt")))
+         ), full_screen = TRUE)
   ),
 
   nav_spacer(),
@@ -289,6 +329,85 @@ server <- function(input, output, session) {
     p <- pchisq(lr$chisq, df = length(lr$n) - 1, lower.tail = FALSE)
     if (p < 1e-4) "Log-rank p < 0.0001" else sprintf("Log-rank p = %.2g", p)
   })
+
+  ## missing data (all precomputed, just plotting here)
+  output$md_obs <- renderPlotly({
+    no <- ADAS$n_obs; nr <- ADAS$n_rand
+    p <- plot_ly()
+    for (a in names(nr)) {
+      pct <- 100 * no[, a] / nr[[a]]
+      p <- p %>% add_bars(x = rownames(no), y = pct, name = short_arm[[a]], marker = list(color = arm_cols[a]),
+                          text = sprintf("%s, %s: %d/%d (%.0f%%)", short_arm[[a]], rownames(no), no[, a], nr[[a]], pct),
+                          hoverinfo = "text", textposition = "none")
+    }
+    p %>% layout(barmode = "group", yaxis = list(title = "% with an observed score", range = c(0, 105)),
+                 xaxis = list(title = "", categoryorder = "array", categoryarray = rownames(no))) %>% plotly_clean()
+  })
+
+  output$md_traj <- renderPlotly({
+    tr <- ADAS$traj
+    pat_dash <- c("Wk 8 only" = "dot", "Through wk 16" = "dash", "Completed wk 24" = "solid")
+    plots <- lapply(levels(tr$TRTP), function(a) {
+      x <- tr[tr$TRTP == a, ]
+      p <- plot_ly()
+      for (pt in levels(tr$pattern)) {
+        y <- x[x$pattern == pt, ]
+        if (!nrow(y)) next
+        p <- p %>% add_trace(type = "scatter", mode = "lines+markers", marker = list(color = arm_cols[a], size = 7),
+                             x = sub("Week ", "Wk ", as.character(y$AVISIT)), y = y$mean, name = pt, legendgroup = pt,
+                             showlegend = a == levels(tr$TRTP)[1],
+                             line = list(color = arm_cols[a], dash = pat_dash[[pt]], width = 2.5),
+                             text = sprintf("%s, %s<br>%s: mean %.1f (n=%d)", short_arm[[a]], pt, y$AVISIT, y$mean, y$n),
+                             hoverinfo = "text")
+      }
+      p %>% layout(xaxis = list(categoryorder = "array", categoryarray = c("Wk 8", "Wk 16", "Wk 24")))
+    })
+    # panel labels by hand, subplot() doesnt do facet titles
+    labs <- lapply(seq_along(levels(tr$TRTP)), function(i)
+      list(text = short_arm[[levels(tr$TRTP)[i]]], x = (2 * i - 1) / 6, y = 1.02, xref = "paper", yref = "paper",
+           showarrow = FALSE, font = list(size = 12), xanchor = "center", yanchor = "bottom"))
+    subplot(plots, nrows = 1, shareY = TRUE, margin = 0.03) %>%
+      layout(yaxis = list(title = "Mean change (higher = worse)"), annotations = labs) %>%
+      plotly_clean() %>% layout(legend = list(orientation = "h", y = -0.15))
+  })
+
+  output$md_forest <- renderPlotly({
+    e <- ADAS$est
+    lv <- rev(unique(e$method))
+    p <- plot_ly()
+    for (a in ARMS[-1]) {
+      x <- e[e$arm == a, ]
+      off <- ifelse(a == ARMS[2], 0.15, -0.15)
+      p <- p %>% add_markers(x = x$est, y = match(x$method, lv) + off, name = short_arm[[a]],
+                             marker = list(color = arm_cols[a], size = 9),
+                             error_x = list(type = "data", symmetric = FALSE, array = x$hi - x$est,
+                                            arrayminus = x$est - x$lo, color = arm_cols[a]),
+                             text = sprintf("%s, %s<br>%.2f (%.2f to %.2f), p = %.3f", x$method, short_arm[[a]],
+                                            x$est, x$lo, x$hi, x$p), hoverinfo = "text")
+    }
+    p %>% layout(shapes = list(list(type = "line", x0 = 0, x1 = 0, y0 = 0.5, y1 = length(lv) + 0.5,
+                                    line = list(color = "#999", dash = "dot"))),
+                 yaxis = list(title = "", tickvals = seq_along(lv), ticktext = lv),
+                 xaxis = list(title = "Difference vs placebo (negative = drug better)")) %>% plotly_clean()
+  })
+
+  output$md_tip <- renderPlotly({
+    tg <- ADAS$tipping[ADAS$tipping$arm == input$md_arm, ]
+    dA <- sort(unique(tg$dA)); dP <- sort(unique(tg$dP))
+    z <- outer(dP, dA, Vectorize(function(p, a) tg$p[tg$dP == p & tg$dA == a]))
+    est <- outer(dP, dA, Vectorize(function(p, a) tg$est[tg$dP == p & tg$dA == a]))
+    # log p so the 0.05 edge stands out, cap at 1e-4
+    plot_ly(x = dA, y = dP, z = -log10(pmax(z, 1e-4)), type = "heatmap",
+            colorscale = list(c(0, "#F4F1EA"), c(0.325, "#F4F1EA"), c(0.326, "#F2A65A"), c(1, "#C03A51")),
+            zmin = 0, zmax = 4,
+            text = matrix(sprintf("delta drug %+g, delta pbo %+g<br>diff %.2f, p = %.3f", rep(dA, each = length(dP)),
+                                  rep(dP, length(dA)), est, z), nrow = length(dP)), hoverinfo = "text",
+            colorbar = list(title = "-log10 p", tickvals = c(0, 1.3, 2, 3, 4), ticktext = c("1", "0.05", "0.01", "0.001", "<1e-4"))) %>%
+      layout(xaxis = list(title = "Delta on drug-arm dropouts", dtick = 1),
+             yaxis = list(title = "Delta on placebo dropouts", dtick = 2)) %>% plotly_clean()
+  })
+
+  output$md_tip_txt <- renderText(ADAS$tip_txt[[input$md_arm]])
 }
 
 shinyApp(ui, server)
