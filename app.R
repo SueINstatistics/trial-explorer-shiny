@@ -121,9 +121,15 @@ ui <- page_navbar(
              tags$li(tags$b("CR (copy reference):"), " their whole profile is modelled as placebo, so the earlier benefit is undone too."),
              tags$li(tags$b("CIR (copy increments):"), " they keep the gap they had at their last visit, then progress like placebo.")
            ),
-           p(class = "small text-muted", "MI = 50 imputations, approx bayesian draws from the MMRM, pooled with Rubin's rules. ",
+           p(class = "small text-muted", "MI = 100 imputations, approx bayesian draws from the MMRM, pooled with Rubin's rules. ",
              "Reference-based Rubin variance is known to be a bit conservative. ",
-             "Hand-rolled (nlme + MASS) since rbmi doesnt run in webR, see scripts/missing_data.R."))
+             "Hand-rolled (nlme) since rbmi doesnt run in webR, see scripts/missing_data.R."),
+           p(class = "small text-muted mb-0", "Refs: ",
+             tags$a("ICH E9(R1)", href = "https://database.ich.org/sites/default/files/E9-R1_Step4_Guideline_2019_1203.pdf", target = "_blank"), " · ",
+             tags$a("EMA 2010", href = "https://www.ema.europa.eu/en/missing-data-confirmatory-clinical-trials-scientific-guideline", target = "_blank"), " · ",
+             tags$a("Carpenter et al. 2013", href = "https://doi.org/10.1080/10543406.2013.834911", target = "_blank"), " · ",
+             tags$a("Cro et al. 2020", href = "https://doi.org/10.1002/sim.8569", target = "_blank"), " · ",
+             tags$a("Bartlett 2023", href = "https://doi.org/10.1080/19466315.2021.1983455", target = "_blank")))
     ),
     card(card_header("Tipping point (delta adjustment on MI MAR)"),
          layout_columns(

@@ -7,6 +7,8 @@
 - Plots: % observed by visit, mean change by dropout pattern, forest plot by method, tipping point heatmap with a plain English summary.
 - Analysis code in `scripts/missing_data.R`, precomputed in `prep_data.R` (the app doesnt need nlme at runtime).
 - Smoke test covers the new outputs and checks MI MAR lands close to the MMRM.
+- Review fixes: MMRM covariance now built from the model coefs (was relying on the first subject having all 3 visits), parameter draws use chol instead of MASS::mvrnorm so results dont shift between machines, imputations bumped 50 -> 100.
+- README: references and a limitations list.
 
 ## v1.1.0 (2026-11-30)
 
