@@ -42,7 +42,7 @@ adqs <- adqs |>
   restrict_derivation(
     derivation = derive_var_extreme_flag,
     args = params(by_vars = by_param, order = exprs(ADT, QSSEQ), new_var = ABLFL, mode = "last"),
-    filter = !is.na(AVAL) & ADY <= 1
+    filter = ADY <= 1   # pilot flags baseline even when the item score is missing
   ) |>
   derive_var_base(by_vars = by_param, source_var = AVAL, new_var = BASE) |>
   derive_var_chg() |>
@@ -60,9 +60,9 @@ adqs <- adqs |>
   )
 
 # LOCF (total score only, like the original analysis): every subject with a baseline gets
-# weeks 8/16/24. a missing visit takes the chronologically LAST observed value before it
-# (QC finding: not the analysis-flagged one, e.g. a week 12 visit on day 83 inside the
-# week 8 window is what gets carried to week 16)
+# weeks 8/16/24. QC finding: the pilot carries the ANALYSIS value of the last window
+# (ANL01FL record), but keeps ADY of the last visit. e.g. 01-701-1294 week 8 = 14 (day 60),
+# week 12 on day 83 = 6 -> week 16 LOCF is 14 with ADY 83
 expected <- adqs |>
   filter(PARAMCD == "ACTOT", ABLFL == "Y") |>
   distinct(STUDYID, USUBJID, PARAMCD, PARAM) |>
@@ -78,8 +78,20 @@ locf <- adqs |>
     keep_vars = exprs(TRTP, TRTPN, SITEID, SITEGR1, AGE, AGEGR1, AGEGR1N, RACE, SEX,
                       ITTFL, EFFFL, COMP24FL, TRTSDT, TRTEDT, BASE, ADT, ADY)
   ) |>
-  filter(DTYPE == "LOCF") |>
-  mutate(CHG = AVAL - BASE, PCHG = 100 * CHG / BASE, ANL01FL = "Y")
+  filter(DTYPE == "LOCF")
+
+# swap in the last analysis value before each LOCF visit
+anl_last <- adqs |>
+  filter(PARAMCD == "ACTOT", ANL01FL == "Y", !is.na(AVAL)) |>
+  select(USUBJID, PARAMCD, SRCN = AVISITN, ANLVAL = AVAL)
+locf <- locf |>
+  left_join(anl_last, by = c("USUBJID", "PARAMCD"), relationship = "many-to-many") |>
+  filter(SRCN < AVISITN) |>
+  group_by(USUBJID, PARAMCD, AVISITN) |>
+  slice_max(SRCN, n = 1) |>
+  ungroup() |>
+  mutate(AVAL = ANLVAL, CHG = AVAL - BASE, PCHG = 100 * CHG / BASE, ANL01FL = "Y") |>
+  select(-SRCN, -ANLVAL)
 
 adqsadas <- bind_rows(adqs, locf) |>
   arrange(USUBJID, PARAMCD, AVISITN, ADY) |>
