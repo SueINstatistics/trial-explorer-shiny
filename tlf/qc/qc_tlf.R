@@ -47,8 +47,8 @@ cf <- summary(fit)$coefficients
 for (a in arm_lv[-1]) {
   nm <- paste0("TRTP", a)
   add("t_14_3_01", "LS mean difference vs placebo", a, cf[nm, 1],
-      cell("t_14_3_01", "lsmean_diff", a), tol = 1e-4)
-  add("t_14_3_01", "p-value", a, cf[nm, 4], cell("t_14_3_01", "pval", a), tol = 1e-4)
+      cell("t_14_3_01", "Difference in Adjusted Means", a), tol = 1e-4)
+  add("t_14_3_01", "p-value", a, cf[nm, 4], cell("t_14_3_01", "p-value", a), tol = 1e-4)
 }
 
 # ---- 14-5.01 adverse events ----
