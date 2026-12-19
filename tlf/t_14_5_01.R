@@ -28,7 +28,7 @@ lyt <- basic_table(
   summarize_num_patients(var = "USUBJID", .stats = "unique",
                          .labels = c(unique = "Subjects with at least one TEAE")) |>
   count_occurrences(vars = "AEDECOD", .indent_mods = -1L) |>
-  append_varlabels(adae, "AEDECOD", indent = 1L)
+  append_topleft("  Preferred term")
 
 t_14_5_01 <- build_table(lyt, adae, alt_counts_df = adsl_saf) |>
   prune_table() |>

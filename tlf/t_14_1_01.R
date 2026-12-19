@@ -15,11 +15,15 @@ lyt <- basic_table(
   add_colcounts() |>
   split_cols_by("TRT01P") |>
   add_overall_col("Total") |>
-  count_values(
-    vars = c("ITTFL", "SAFFL", "EFFFL", "COMP24FL"), values = "Y",
-    var_labels = c("Intent-to-treat", "Safety", "Efficacy", "Completers of week 24"),
-    show_labels = "visible"
-  )
+  # one count_values per population so each row gets its own label
+  count_values("ITTFL", values = "Y", .labels = c(count_fraction = "Intent-to-treat"),
+               table_names = "itt") |>
+  count_values("SAFFL", values = "Y", .labels = c(count_fraction = "Safety"),
+               table_names = "saf") |>
+  count_values("EFFFL", values = "Y", .labels = c(count_fraction = "Efficacy"),
+               table_names = "eff") |>
+  count_values("COMP24FL", values = "Y", .labels = c(count_fraction = "Completers of week 24"),
+               table_names = "comp24")
 
 t_14_1_01 <- build_table(lyt, pop)
 save_tlf(t_14_1_01, "t_14_1_01")
