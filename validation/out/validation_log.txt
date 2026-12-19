@@ -1,0 +1,118 @@
+pts: 234 | missing wk24: 79 
+
+-- covariance: hand-rolled gls --
+      [,1]  [,2]  [,3]
+[1,] 16.82 11.21 11.89
+[2,] 11.21 28.26 14.45
+[3,] 11.89 14.45 31.39
+-- covariance: mmrm --
+      [,1]  [,2]  [,3]
+[1,] 16.82 11.21 11.88
+[2,] 11.21 28.26 14.44
+[3,] 11.88 14.44 31.39
+
+dropouts with an ICE: 79 
+
+==== all results ====
+                       source method                  arm    est    se    lo
+   hand-rolled (approx bayes) MI CIR  Xanomeline Low Dose -0.195 0.993 -2.16
+          rbmi (approx bayes) MI CIR  Xanomeline Low Dose -0.211 0.975 -2.14
+ rbmi (cond mean + jackknife) MI CIR  Xanomeline Low Dose -0.123 0.835 -1.76
+   hand-rolled (approx bayes) MI CIR Xanomeline High Dose -0.441 1.036 -2.49
+          rbmi (approx bayes) MI CIR Xanomeline High Dose -0.472 1.035 -2.52
+ rbmi (cond mean + jackknife) MI CIR Xanomeline High Dose -0.468 0.779 -1.99
+   hand-rolled (approx bayes)  MI CR  Xanomeline Low Dose -0.210 0.987 -2.16
+          rbmi (approx bayes)  MI CR  Xanomeline Low Dose -0.177 0.977 -2.10
+ rbmi (cond mean + jackknife)  MI CR  Xanomeline Low Dose -0.141 0.791 -1.69
+   hand-rolled (approx bayes)  MI CR Xanomeline High Dose -0.418 1.028 -2.45
+          rbmi (approx bayes)  MI CR Xanomeline High Dose -0.422 1.008 -2.41
+ rbmi (cond mean + jackknife)  MI CR Xanomeline High Dose -0.433 0.702 -1.81
+   hand-rolled (approx bayes) MI J2R  Xanomeline Low Dose -0.449 1.005 -2.43
+          rbmi (approx bayes) MI J2R  Xanomeline Low Dose -0.445 0.977 -2.37
+ rbmi (cond mean + jackknife) MI J2R  Xanomeline Low Dose -0.403 0.665 -1.71
+   hand-rolled (approx bayes) MI J2R Xanomeline High Dose -0.452 1.047 -2.52
+          rbmi (approx bayes) MI J2R Xanomeline High Dose -0.578 1.047 -2.65
+ rbmi (cond mean + jackknife) MI J2R Xanomeline High Dose -0.474 0.550 -1.55
+   hand-rolled (approx bayes) MI MAR  Xanomeline Low Dose -0.709 1.012 -2.71
+          rbmi (approx bayes) MI MAR  Xanomeline Low Dose -0.593 1.048 -2.67
+ rbmi (cond mean + jackknife) MI MAR  Xanomeline Low Dose -0.642 1.098 -2.79
+   hand-rolled (approx bayes) MI MAR Xanomeline High Dose -0.815 1.100 -2.99
+          rbmi (approx bayes) MI MAR Xanomeline High Dose -0.840 1.023 -2.86
+ rbmi (cond mean + jackknife) MI MAR Xanomeline High Dose -0.849 0.993 -2.80
+  hand-rolled (gls, resid df)   MMRM  Xanomeline Low Dose -0.594 1.015 -2.59
+         mmrm (Kenward-Roger)   MMRM  Xanomeline Low Dose -0.594 1.009 -2.59
+         mmrm (Satterthwaite)   MMRM  Xanomeline Low Dose -0.594 1.015 -2.60
+  hand-rolled (gls, resid df)   MMRM Xanomeline High Dose -0.828 1.068 -2.93
+         mmrm (Kenward-Roger)   MMRM Xanomeline High Dose -0.828 1.062 -2.92
+         mmrm (Satterthwaite)   MMRM Xanomeline High Dose -0.828 1.068 -2.94
+    hi     p  df
+ 1.765 0.844  NA
+ 1.713 0.829  NA
+ 1.513 0.883  NA
+ 1.606 0.671  NA
+ 1.573 0.649  NA
+ 1.058 0.548  NA
+ 1.739 0.832  NA
+ 1.751 0.857  NA
+ 1.410 0.859  NA
+ 1.612 0.685  NA
+ 1.567 0.676  NA
+ 0.943 0.537  NA
+ 1.535 0.655  NA
+ 1.485 0.650  NA
+ 0.901 0.545  NA
+ 1.617 0.667  NA
+ 1.490 0.581  NA
+ 0.604 0.389  NA
+ 1.291 0.485  NA
+ 1.481 0.573  NA
+ 1.510 0.559  NA
+ 1.361 0.460  NA
+ 1.180 0.413  NA
+ 1.097 0.393  NA
+ 1.399 0.559 517
+ 1.397 0.557 166
+ 1.409 0.559 166
+ 1.269 0.438 517
+ 1.268 0.437 167
+ 1.280 0.439 167
+
+==== hand-rolled vs packages ====
+ method                  arm                   vs  est_diff se_ratio p_hand
+   MMRM Xanomeline High Dose mmrm (Satterthwaite)  4.33e-06    1.000  0.438
+   MMRM  Xanomeline Low Dose mmrm (Satterthwaite)  1.56e-06    1.000  0.559
+ MI CIR Xanomeline High Dose  rbmi (approx bayes) -3.11e-02    0.999  0.671
+ MI CIR  Xanomeline Low Dose  rbmi (approx bayes) -1.60e-02    0.982  0.844
+  MI CR Xanomeline High Dose  rbmi (approx bayes) -4.30e-03    0.980  0.685
+  MI CR  Xanomeline Low Dose  rbmi (approx bayes)  3.35e-02    0.989  0.832
+ MI J2R Xanomeline High Dose  rbmi (approx bayes) -1.26e-01    0.999  0.667
+ MI J2R  Xanomeline Low Dose  rbmi (approx bayes)  4.57e-03    0.973  0.655
+ MI MAR Xanomeline High Dose  rbmi (approx bayes) -2.46e-02    0.930  0.460
+ MI MAR  Xanomeline Low Dose  rbmi (approx bayes)  1.16e-01    1.036  0.485
+ p_pkg pass
+ 0.439 TRUE
+ 0.559 TRUE
+ 0.649 TRUE
+ 0.829 TRUE
+ 0.676 TRUE
+ 0.857 TRUE
+ 0.581 TRUE
+ 0.650 TRUE
+ 0.413 TRUE
+ 0.573 TRUE
+
+==== SE: jackknife vs Rubin ====
+ method                  arm se_jack se_rubin ratio
+ MI CIR Xanomeline High Dose   0.779    1.035 0.752
+ MI CIR  Xanomeline Low Dose   0.835    0.975 0.856
+  MI CR Xanomeline High Dose   0.702    1.008 0.697
+  MI CR  Xanomeline Low Dose   0.791    0.977 0.810
+ MI J2R Xanomeline High Dose   0.550    1.047 0.525
+ MI J2R  Xanomeline Low Dose   0.665    0.977 0.681
+ MI MAR Xanomeline High Dose   0.993    1.023 0.971
+ MI MAR  Xanomeline Low Dose   1.098    1.048 1.047
+
+VALIDATION: 10 of 10 comparisons within the pre-set criteria
+mmrm 0.3.19 
+rbmi 1.7.1 
+exit status: 0
