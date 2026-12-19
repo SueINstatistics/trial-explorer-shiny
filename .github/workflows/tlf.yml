@@ -1,10 +1,10 @@
 name: tlf
-# build the CSR-style tables with rtables/tern, run the independent QC,
-# and commit the text outputs + QC report so they can be read on GitHub
+# rebuild my ADaM from SDTM (adam/), build the CSR-style tables from it with rtables/tern,
+# run the independent QC (which reads the PHUSE ADaM), commit outputs + QC report
 on:
   push:
     branches: [main]
-    paths: ["tlf/**", ".github/workflows/tlf.yml", "!tlf/output/**", "!tlf/qc/*.txt", "!tlf/qc/*.csv"]
+    paths: ["tlf/**", "adam/*.R", ".github/workflows/tlf.yml", "!tlf/output/**", "!tlf/qc/*.txt", "!tlf/qc/*.csv"]
   workflow_dispatch:
 
 permissions:
@@ -21,12 +21,24 @@ jobs:
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           packages: |
+            any::admiral
+            any::tidyr
+            any::stringr
             any::rtables
             any::tern
             any::emmeans
             any::dplyr
             any::haven
+      - name: Get SDTM and build my ADaM
+        run: |
+          mkdir -p sdtm
+          for d in dm ex ds sv qs; do
+            curl -sSfL -o sdtm/$d.xpt https://raw.githubusercontent.com/phuse-org/phuse-scripts/master/data/sdtm/cdiscpilot01/$d.xpt
+          done
+          Rscript adam/adsl.R && Rscript adam/adqsadas.R
       - name: Build tables and QC
+        env:
+          ADAM_SRC: mine   # production tables from adam/out, QC from the PHUSE ADaM in data/
         run: |
           mkdir -p tlf/output tlf/qc
           set +e
