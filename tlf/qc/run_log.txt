@@ -1,0 +1,92 @@
+---- t_14_1_01 ----
+Loading required package: formatters
+
+Attaching package: ‘formatters’
+
+The following object is masked from ‘package:base’:
+
+    %||%
+
+
+Attaching package: ‘rtables’
+
+The following object is masked from ‘package:utils’:
+
+    str
+
+Registered S3 method overwritten by 'tern':
+  method   from 
+  tidy.glm broom
+
+Attaching package: ‘dplyr’
+
+The following objects are masked from ‘package:stats’:
+
+    filter, lag
+
+The following objects are masked from ‘package:base’:
+
+    intersect, setdiff, setequal, union
+
+wrote t_14_1_01 
+---- t_14_1_02 ----
+wrote t_14_1_02 
+---- t_14_3_01 ----
+wrote t_14_3_01 
+---- t_14_5_01 ----
+wrote t_14_5_01 
+Warning message:
+`zap_formats()` was deprecated in haven 2.6.0.
+ℹ Please use `zap_meta()` instead. 
+---- QC ----
+       table                             item               column        qc
+1  t_14_1_01                       Safety (n)              Placebo 86.000000
+2  t_14_1_01                     Efficacy (n)              Placebo 79.000000
+3  t_14_1_01                       Safety (n)  Xanomeline Low Dose 84.000000
+4  t_14_1_01                     Efficacy (n)  Xanomeline Low Dose 81.000000
+5  t_14_1_01                       Safety (n) Xanomeline High Dose 84.000000
+6  t_14_1_01                     Efficacy (n) Xanomeline High Dose 74.000000
+7  t_14_1_02                         Mean age              Placebo 75.209302
+8  t_14_1_02                      Age <65 (n)              Placebo 14.000000
+9  t_14_1_02                         Mean age  Xanomeline Low Dose 75.666667
+10 t_14_1_02                      Age <65 (n)  Xanomeline Low Dose  8.000000
+11 t_14_1_02                         Mean age Xanomeline High Dose 74.380952
+12 t_14_1_02                      Age <65 (n) Xanomeline High Dose 11.000000
+13 t_14_3_01    LS mean difference vs placebo  Xanomeline Low Dose -0.466782
+14 t_14_3_01                          p-value  Xanomeline Low Dose  0.568847
+15 t_14_3_01    LS mean difference vs placebo Xanomeline High Dose -1.006014
+16 t_14_3_01                          p-value Xanomeline High Dose  0.232641
+17 t_14_5_01          Subjects with >= 1 TEAE              Placebo 65.000000
+18 t_14_5_01 PT application site pruritus (n)              Placebo  6.000000
+19 t_14_5_01          Subjects with >= 1 TEAE  Xanomeline Low Dose 77.000000
+20 t_14_5_01 PT application site pruritus (n)  Xanomeline Low Dose 22.000000
+21 t_14_5_01          Subjects with >= 1 TEAE Xanomeline High Dose 76.000000
+22 t_14_5_01 PT application site pruritus (n) Xanomeline High Dose 22.000000
+   production match
+1          NA FALSE
+2          NA FALSE
+3          NA FALSE
+4          NA FALSE
+5          NA FALSE
+6          NA FALSE
+7     75.2093  TRUE
+8     14.0000  TRUE
+9     75.6667  TRUE
+10     8.0000  TRUE
+11    74.3810  TRUE
+12    11.0000  TRUE
+13         NA FALSE
+14         NA FALSE
+15         NA FALSE
+16         NA FALSE
+17    65.0000  TRUE
+18     6.0000  TRUE
+19    77.0000  TRUE
+20    22.0000  TRUE
+21    76.0000  TRUE
+22    22.0000  TRUE
+
+QC: 12 of 22 checks match
+exit status: 0
+rtables 0.6.17 
+tern 0.9.13 

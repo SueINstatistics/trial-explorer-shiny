@@ -1,0 +1,23 @@
+"table","item","column","qc","production","match"
+"t_14_1_01","Safety (n)","Placebo",86,NA,FALSE
+"t_14_1_01","Efficacy (n)","Placebo",79,NA,FALSE
+"t_14_1_01","Safety (n)","Xanomeline Low Dose",84,NA,FALSE
+"t_14_1_01","Efficacy (n)","Xanomeline Low Dose",81,NA,FALSE
+"t_14_1_01","Safety (n)","Xanomeline High Dose",84,NA,FALSE
+"t_14_1_01","Efficacy (n)","Xanomeline High Dose",74,NA,FALSE
+"t_14_1_02","Mean age","Placebo",75.2093023255814,75.2093023255814,TRUE
+"t_14_1_02","Age <65 (n)","Placebo",14,14,TRUE
+"t_14_1_02","Mean age","Xanomeline Low Dose",75.6666666666667,75.6666666666667,TRUE
+"t_14_1_02","Age <65 (n)","Xanomeline Low Dose",8,8,TRUE
+"t_14_1_02","Mean age","Xanomeline High Dose",74.3809523809524,74.3809523809524,TRUE
+"t_14_1_02","Age <65 (n)","Xanomeline High Dose",11,11,TRUE
+"t_14_3_01","LS mean difference vs placebo","Xanomeline Low Dose",-0.466782357500735,NA,FALSE
+"t_14_3_01","p-value","Xanomeline Low Dose",0.568846971341775,NA,FALSE
+"t_14_3_01","LS mean difference vs placebo","Xanomeline High Dose",-1.00601359773133,NA,FALSE
+"t_14_3_01","p-value","Xanomeline High Dose",0.232641095885768,NA,FALSE
+"t_14_5_01","Subjects with >= 1 TEAE","Placebo",65,65,TRUE
+"t_14_5_01","PT application site pruritus (n)","Placebo",6,6,TRUE
+"t_14_5_01","Subjects with >= 1 TEAE","Xanomeline Low Dose",77,77,TRUE
+"t_14_5_01","PT application site pruritus (n)","Xanomeline Low Dose",22,22,TRUE
+"t_14_5_01","Subjects with >= 1 TEAE","Xanomeline High Dose",76,76,TRUE
+"t_14_5_01","PT application site pruritus (n)","Xanomeline High Dose",22,22,TRUE
