@@ -10,6 +10,11 @@ on:
 permissions:
   contents: write
 
+# one run at a time, newest wins. two runs pushing the same output files = rebase conflict
+concurrency:
+  group: tlf
+  cancel-in-progress: true
+
 jobs:
   tlf:
     runs-on: ubuntu-latest
