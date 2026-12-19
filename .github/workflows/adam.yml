@@ -47,4 +47,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add adam/qc/qc_log.txt
-          git diff --cached --quiet || (git commit -m "Update ADaM QC log" && git push)
+          git diff --cached --quiet || (git commit -m "Update ADaM QC log" && git pull --rebase origin main && git push)

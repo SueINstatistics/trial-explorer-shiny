@@ -40,4 +40,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add tlf/output/*.txt tlf/qc/run_log.txt || true
           git add tlf/qc/qc_report.csv || true
-          git diff --cached --quiet || (git commit -m "Update TLF outputs and QC" && git push)
+          git diff --cached --quiet || (git commit -m "Update TLF outputs and QC" && git pull --rebase origin main && git push)
