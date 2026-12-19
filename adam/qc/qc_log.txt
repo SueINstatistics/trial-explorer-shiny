@@ -1,0 +1,323 @@
+
+Attaching package: ‘dplyr’
+
+The following objects are masked from ‘package:stats’:
+
+    filter, lag
+
+The following objects are masked from ‘package:base’:
+
+    intersect, setdiff, setequal, union
+
+adsl: 254 rows
+
+Attaching package: ‘dplyr’
+
+The following objects are masked from ‘package:stats’:
+
+    filter, lag
+
+The following objects are masked from ‘package:base’:
+
+    intersect, setdiff, setequal, union
+
+adqsadas: 14726 rows, 2485 LOCF
+
+Attaching package: ‘dplyr’
+
+The following objects are masked from ‘package:stats’:
+
+    filter, lag
+
+The following objects are masked from ‘package:base’:
+
+    intersect, setdiff, setequal, union
+
+Warning message:
+`zap_formats()` was deprecated in haven 2.6.0.
+ℹ Please use `zap_meta()` instead. 
+Differences found between the objects!
+
+Summary of BASE and COMPARE
+  ===================================================
+    PROPERTY          BASE               COMP        
+  ---------------------------------------------------
+      Name     "off_adsl[, vars]"  "my_adsl[, vars]" 
+     Class         data.frame         data.frame     
+    Rows(#)           254                 254        
+   Columns(#)          31                 31         
+  ---------------------------------------------------
+
+
+There are columns in BASE and COMPARE with differing attributes !!
+First 10 of 49 rows are shown in table below
+  ========================================================================
+   VARIABLE  ATTR_NAME               VALUES.BASE              VALUES.COMP 
+  ------------------------------------------------------------------------
+     AGE     haven_meta               <object>                 <object>   
+    AGEGR1     label            "Pooled Age Group 1"             NULL     
+    AGEGR1   haven_meta               <object>                   NULL     
+   AGEGR1N     label          "Pooled Age Group 1 (N)"           NULL     
+   AGEGR1N   haven_meta               <object>                   NULL     
+     AGEU    haven_meta               <object>                 <object>   
+     ARM     haven_meta               <object>                 <object>   
+   COMP16FL    label     "Completers of Week 16 Populati..."     NULL     
+   COMP16FL  haven_meta               <object>                   NULL     
+   COMP24FL    label     "Completers of Week 24 Populati..."     NULL     
+  ------------------------------------------------------------------------
+
+
+Not all Values Compared Equal
+  =============================
+   Variable  No of Differences 
+  -----------------------------
+    TRT01A           12        
+    TRTEDT            6        
+   TRTDURD            6        
+   DISCONFL         110        
+   DSRAEFL          162        
+  -----------------------------
+
+
+First 10 of 12 rows are shown in table below
+  ======================================================================
+   VARIABLE    USUBJID             BASE                  COMPARE        
+  ----------------------------------------------------------------------
+    TRT01A   01-701-1181  "Xanomeline High Dose"  "Xanomeline Low Dose" 
+    TRT01A   01-701-1360  "Xanomeline High Dose"  "Xanomeline Low Dose" 
+    TRT01A   01-703-1403  "Xanomeline High Dose"  "Xanomeline Low Dose" 
+    TRT01A   01-705-1382  "Xanomeline High Dose"  "Xanomeline Low Dose" 
+    TRT01A   01-708-1213  "Xanomeline High Dose"  "Xanomeline Low Dose" 
+    TRT01A   01-708-1236  "Xanomeline High Dose"  "Xanomeline Low Dose" 
+    TRT01A   01-708-1372  "Xanomeline High Dose"  "Xanomeline Low Dose" 
+    TRT01A   01-709-1329  "Xanomeline High Dose"  "Xanomeline Low Dose" 
+    TRT01A   01-709-1424  "Xanomeline High Dose"  "Xanomeline Low Dose" 
+    TRT01A   01-711-1433  "Xanomeline High Dose"  "Xanomeline Low Dose" 
+  ----------------------------------------------------------------------
+
+
+  ===============================================
+   VARIABLE    USUBJID       BASE      COMPARE   
+  -----------------------------------------------
+    TRTEDT   01-704-1233  2013-07-14  2013-04-04 
+    TRTEDT   01-705-1018  2013-07-12     <NA>    
+    TRTEDT   01-705-1031  2014-05-11  2013-12-18 
+    TRTEDT   01-705-1303  2014-06-02  2013-12-30 
+    TRTEDT   01-705-1377  2014-03-07  2014-01-25 
+    TRTEDT   01-705-1382  2013-05-13     <NA>    
+  -----------------------------------------------
+
+
+  ======================================
+   VARIABLE    USUBJID    BASE  COMPARE 
+  --------------------------------------
+   TRTDURD   01-704-1233  116     15    
+   TRTDURD   01-705-1018    8     NA    
+   TRTDURD   01-705-1031  166     22    
+   TRTDURD   01-705-1303  169     15    
+   TRTDURD   01-705-1377   63     22    
+   TRTDURD   01-705-1382    1     NA    
+  --------------------------------------
+
+
+First 10 of 110 rows are shown in table below
+  ======================================
+   VARIABLE    USUBJID    BASE  COMPARE 
+  --------------------------------------
+   DISCONFL  01-701-1015         <NA>   
+   DISCONFL  01-701-1028         <NA>   
+   DISCONFL  01-701-1034         <NA>   
+   DISCONFL  01-701-1097         <NA>   
+   DISCONFL  01-701-1118         <NA>   
+   DISCONFL  01-701-1130         <NA>   
+   DISCONFL  01-701-1133         <NA>   
+   DISCONFL  01-701-1148         <NA>   
+   DISCONFL  01-701-1153         <NA>   
+   DISCONFL  01-701-1192         <NA>   
+  --------------------------------------
+
+
+First 10 of 162 rows are shown in table below
+  ======================================
+   VARIABLE    USUBJID    BASE  COMPARE 
+  --------------------------------------
+   DSRAEFL   01-701-1015         <NA>   
+   DSRAEFL   01-701-1028         <NA>   
+   DSRAEFL   01-701-1033         <NA>   
+   DSRAEFL   01-701-1034         <NA>   
+   DSRAEFL   01-701-1097         <NA>   
+   DSRAEFL   01-701-1118         <NA>   
+   DSRAEFL   01-701-1130         <NA>   
+   DSRAEFL   01-701-1133         <NA>   
+   DSRAEFL   01-701-1148         <NA>   
+   DSRAEFL   01-701-1153         <NA>   
+  --------------------------------------
+
+
+Differences found between the objects!
+
+Summary of BASE and COMPARE
+  =====================================================
+    PROPERTY          BASE                 COMP        
+  -----------------------------------------------------
+      Name     "off_adqs[, vars2]"  "my_adqs[, vars2]" 
+     Class         data.frame           data.frame     
+    Rows(#)           12103               14343        
+   Columns(#)           9                   9          
+  -----------------------------------------------------
+
+
+There are columns in BASE and COMPARE with differing attributes !!
+First 10 of 18 rows are shown in table below
+  ============================================================
+   VARIABLE  ATTR_NAME         VALUES.BASE        VALUES.COMP 
+  ------------------------------------------------------------
+    ABLFL      label              ABLFL              NULL     
+    ABLFL    haven_meta         <object>             NULL     
+     ADY       label     "Analysis Relative Day"     NULL     
+     ADY     haven_meta         <object>             NULL     
+     AVAL      label        "Analysis Value"         NULL     
+     AVAL    haven_meta         <object>             NULL     
+   AVISITN     label      "Analysis Visit (N)"       NULL     
+   AVISITN   haven_meta         <object>             NULL     
+     BASE      label        "Baseline Value"         NULL     
+     BASE    haven_meta         <object>             NULL     
+  ------------------------------------------------------------
+
+
+There are rows in BASE that are not in COMPARE !!
+First 10 of 68 rows are shown in table below
+  ===============================
+     USUBJID    PARAMCD  AVISITN 
+  -------------------------------
+   01-701-1097  ACITM08     0    
+   01-703-1096   ACTOT      8    
+   01-703-1096   ACTOT     16    
+   01-703-1096   ACTOT     24    
+   01-703-1279   ACTOT      8    
+   01-703-1279   ACTOT     16    
+   01-703-1279   ACTOT     24    
+   01-703-1403   ACTOT      8    
+   01-703-1403   ACTOT     16    
+   01-703-1403   ACTOT     24    
+  -------------------------------
+
+
+There are rows in COMPARE that are not in BASE !!
+First 10 of 2308 rows are shown in table below
+  ===============================
+     USUBJID    PARAMCD  AVISITN 
+  -------------------------------
+   01-701-1023  ACITM01    16    
+   01-701-1023  ACITM02    16    
+   01-701-1023  ACITM03    16    
+   01-701-1023  ACITM04    16    
+   01-701-1023  ACITM05    16    
+   01-701-1023  ACITM06    16    
+   01-701-1023  ACITM07    16    
+   01-701-1023  ACITM08    16    
+   01-701-1023  ACITM09    16    
+   01-701-1023  ACITM10    16    
+  -------------------------------
+
+
+Not all Values Compared Equal
+  =============================
+   Variable  No of Differences 
+  -----------------------------
+     ADY              47       
+     AVAL             10       
+     CHG            3810       
+    ABLFL           8235       
+    DTYPE          11872       
+  -----------------------------
+
+
+First 10 of 47 rows are shown in table below
+  ========================================================
+   VARIABLE    USUBJID    PARAMCD  AVISITN  BASE  COMPARE 
+  --------------------------------------------------------
+     ADY     01-701-1294   ACTOT     16      83      60   
+     ADY     01-701-1302   ACTOT     16      69      55   
+     ADY     01-703-1076   ACTOT     16      61      54   
+     ADY     01-703-1076   ACTOT     24      61      54   
+     ADY     01-703-1175  ACITM08     8      12       1   
+     ADY     01-704-1010   ACTOT     24     139     113   
+     ADY     01-704-1065   ACTOT     16      62      58   
+     ADY     01-704-1065   ACTOT     24      62      58   
+     ADY     01-704-1120   ACTOT     16      64      57   
+     ADY     01-704-1120   ACTOT     24      64      57   
+  --------------------------------------------------------
+
+
+  ========================================================
+   VARIABLE    USUBJID    PARAMCD  AVISITN  BASE  COMPARE 
+  --------------------------------------------------------
+     AVAL    01-703-1175  ACITM08     8      NA     12    
+     AVAL    01-706-1041  ACITM03     8      NA     10    
+     AVAL    01-706-1041  ACITM09     8      NA     14    
+     AVAL    01-706-1041  ACITM10     8      NA     63    
+     AVAL    01-709-1001  ACITM08    24      NA     10    
+     AVAL    01-709-1306  ACITM09    16      NA     16    
+     AVAL    01-709-1326  ACITM09    16      NA      1    
+     AVAL    01-709-1329  ACITM08     8      NA     10    
+     AVAL    01-709-1424  ACITM09     8      NA     24    
+     AVAL    01-713-1256  ACITM09    16      NA      3    
+  --------------------------------------------------------
+
+
+First 10 of 3810 rows are shown in table below
+  ========================================================
+   VARIABLE    USUBJID    PARAMCD  AVISITN  BASE  COMPARE 
+  --------------------------------------------------------
+     CHG     01-701-1015  ACITM01     0      NA      0    
+     CHG     01-701-1015  ACITM02     0      NA      0    
+     CHG     01-701-1015  ACITM03     0      NA      0    
+     CHG     01-701-1015  ACITM04     0      NA      0    
+     CHG     01-701-1015  ACITM05     0      NA      0    
+     CHG     01-701-1015  ACITM06     0      NA      0    
+     CHG     01-701-1015  ACITM07     0      NA      0    
+     CHG     01-701-1015  ACITM08     0      NA      0    
+     CHG     01-701-1015  ACITM09     0      NA      0    
+     CHG     01-701-1015  ACITM10     0      NA      0    
+  --------------------------------------------------------
+
+
+First 10 of 8235 rows are shown in table below
+  ========================================================
+   VARIABLE    USUBJID    PARAMCD  AVISITN  BASE  COMPARE 
+  --------------------------------------------------------
+    ABLFL    01-701-1015  ACITM01     8            <NA>   
+    ABLFL    01-701-1015  ACITM01    16            <NA>   
+    ABLFL    01-701-1015  ACITM01    24            <NA>   
+    ABLFL    01-701-1015  ACITM02     8            <NA>   
+    ABLFL    01-701-1015  ACITM02    16            <NA>   
+    ABLFL    01-701-1015  ACITM02    24            <NA>   
+    ABLFL    01-701-1015  ACITM03     8            <NA>   
+    ABLFL    01-701-1015  ACITM03    16            <NA>   
+    ABLFL    01-701-1015  ACITM03    24            <NA>   
+    ABLFL    01-701-1015  ACITM04     8            <NA>   
+  --------------------------------------------------------
+
+
+First 10 of 11872 rows are shown in table below
+  ========================================================
+   VARIABLE    USUBJID    PARAMCD  AVISITN  BASE  COMPARE 
+  --------------------------------------------------------
+    DTYPE    01-701-1015  ACITM01     0            <NA>   
+    DTYPE    01-701-1015  ACITM01     8            <NA>   
+    DTYPE    01-701-1015  ACITM01    16            <NA>   
+    DTYPE    01-701-1015  ACITM01    24            <NA>   
+    DTYPE    01-701-1015  ACITM02     0            <NA>   
+    DTYPE    01-701-1015  ACITM02     8            <NA>   
+    DTYPE    01-701-1015  ACITM02    16            <NA>   
+    DTYPE    01-701-1015  ACITM02    24            <NA>   
+    DTYPE    01-701-1015  ACITM03     0            <NA>   
+    DTYPE    01-701-1015  ACITM03     8            <NA>   
+  --------------------------------------------------------
+
+
+ADSL : differences found, see printout above
+ADQSADAS : differences found, see printout above
+exit status: 0
+admiral 1.6.1 
