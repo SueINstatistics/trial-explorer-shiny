@@ -2,7 +2,11 @@
 # counted by subject (a subject counts once per SOC and once per PT), safety population
 source("tlf/setup.R")
 
-adsl_saf <- adsl |> filter(SAFFL == "Y") |> mutate(TRTA = TRT01A)
+# ADAE isnt rederived in adam/ yet, so its TRTA is the PHUSE one (= planned arm for everyone).
+# N per arm has to come from the same ADSL, otherwise the 12 pts whose TRT01A differs in my
+# ADSL would be counted in one column but have their AEs in another
+adsl_saf <- read_xpt("data/adsl.xpt") |> zap_formats() |> as.data.frame() |>
+  filter(SAFFL == "Y") |> mutate(TRTA = factor(TRT01A, levels = arm_lv))
 adae <- read_adam("adae") |>
   filter(SAFFL == "Y", TRTEMFL == "Y") |>
   mutate(TRTA = factor(TRTA, levels = arm_lv),
