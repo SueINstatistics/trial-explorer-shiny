@@ -71,77 +71,8 @@ First 10 of 12 rows are shown in table below
   ----------------------------------------------------------------------
 
 
-Differences found between the objects!
-
-Summary of BASE and COMPARE
-  =====================================================
-    PROPERTY          BASE                 COMP        
-  -----------------------------------------------------
-      Name     "off_adqs[, vars2]"  "my_adqs[, vars2]" 
-     Class         data.frame           data.frame     
-    Rows(#)           12103               12103        
-   Columns(#)           9                   9          
-  -----------------------------------------------------
-
-
-Not all Values Compared Equal
-  =============================
-   Variable  No of Differences 
-  -----------------------------
-     AVAL           28         
-     CHG            28         
-    ABLFL            7         
-  -----------------------------
-
-
-First 10 of 28 rows are shown in table below
-  ========================================================
-   VARIABLE    USUBJID    PARAMCD  AVISITN  BASE  COMPARE 
-  --------------------------------------------------------
-     AVAL    01-701-1294   ACTOT     16      14      6    
-     AVAL    01-701-1302   ACTOT     16      10      9    
-     AVAL    01-703-1076   ACTOT     16      10     11    
-     AVAL    01-703-1076   ACTOT     24      10     11    
-     AVAL    01-704-1065   ACTOT     16      34     35    
-     AVAL    01-704-1065   ACTOT     24      34     35    
-     AVAL    01-704-1120   ACTOT     16      30     25    
-     AVAL    01-704-1120   ACTOT     24      30     25    
-     AVAL    01-705-1310   ACTOT     16      26     29    
-     AVAL    01-705-1310   ACTOT     24      26     29    
-  --------------------------------------------------------
-
-
-First 10 of 28 rows are shown in table below
-  ========================================================
-   VARIABLE    USUBJID    PARAMCD  AVISITN  BASE  COMPARE 
-  --------------------------------------------------------
-     CHG     01-701-1294   ACTOT     16       5     -3    
-     CHG     01-701-1302   ACTOT     16       3      2    
-     CHG     01-703-1076   ACTOT     16       4      5    
-     CHG     01-703-1076   ACTOT     24       4      5    
-     CHG     01-704-1065   ACTOT     16      13     14    
-     CHG     01-704-1065   ACTOT     24      13     14    
-     CHG     01-704-1120   ACTOT     16       3     -2    
-     CHG     01-704-1120   ACTOT     24       3     -2    
-     CHG     01-705-1310   ACTOT     16      -1      2    
-     CHG     01-705-1310   ACTOT     24      -1      2    
-  --------------------------------------------------------
-
-
-  ========================================================
-   VARIABLE    USUBJID    PARAMCD  AVISITN  BASE  COMPARE 
-  --------------------------------------------------------
-    ABLFL    01-701-1097  ACITM08     0      Y     <NA>   
-    ABLFL    01-705-1186  ACITM09     0      Y     <NA>   
-    ABLFL    01-708-1158  ACITM09     0      Y     <NA>   
-    ABLFL    01-709-1102  ACITM08     0      Y     <NA>   
-    ABLFL    01-709-1285  ACITM09     0      Y     <NA>   
-    ABLFL    01-709-1285  ACITM10     0      Y     <NA>   
-    ABLFL    01-709-1326  ACITM08     0      Y     <NA>   
-  --------------------------------------------------------
-
-
+No issues were found!
 ADSL : differences found, see printout above
-ADQSADAS : differences found, see printout above
+ADQSADAS : identical
 exit status: 0
 admiral 1.6.1 
