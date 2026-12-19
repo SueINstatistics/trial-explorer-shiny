@@ -45,6 +45,27 @@ A few things to know:
 - Rubin's variance is known to overstate the repeated-sampling variance for reference-based MI (Seaman et al. 2014, Bartlett 2023), so the J2R/CR/CIR CIs are on the wide side.
 - The tipping grid shifts both xanomeline arms by the same delta. Each comparison mostly depends on its own arm, but the shared residual variance means the other arm's shift moves the SE a little.
 
+## SDTM -> ADaM -> TLF (statistical programming side)
+
+The app reads the PHUSE ADaM files. To practice the programmer workflow I also rebuilt the two datasets the primary analysis needs from SDTM, then made the CSR tables from my own ADaM, with QC at each step. Everything runs in GitHub Actions on push and the logs get committed back, so you can read them without opening the Actions page.
+
+| Step | Code | QC | Result |
+|---|---|---|---|
+| SDTM (DM, EX, DS, SV, QS) -> ADSL, ADQSADAS | `adam/` with admiral | `diffdf` against the PHUSE ADaM ([log](adam/qc/qc_log.txt)) | ADQSADAS: all 12,103 analysis records identical. ADSL: 1 variable differs on purpose (below) |
+| ADaM -> Tables 14-1.01, 14-1.02, 14-3.01, 14-5.01 | `tlf/` with rtables/tern | independent base R double programming, reads the PHUSE ADaM ([report](tlf/qc/qc_report.csv)) | 22/22 checks match |
+
+The LOCF ANCOVA in Table 14-3.01 gives -0.47 (p = 0.569) for low dose and -1.01 (p = 0.233) for high dose vs placebo, same as the original analysis.
+
+Things the first QC runs caught, i.e. rules the pilot ADaM uses that I only found by diffing:
+- **LOCF value**: the carried value is the *analysis* value of the previous window (record closest to target day), not the last measurement. 01-701-1294 has week 8 = 14 on day 60 and a week 12 visit = 6 on day 83, both in the week 8 window. Week 16 LOCF = 14, but ADY = 83. LOCF is only done for the total score.
+- **TRTEDT**: if the last EX record has no end date, the treatment end date is RFENDTC (6 pts).
+- **Baseline flag** is set even when the item score is missing; CHG is blank on baseline rows.
+- **Blank vs NA**: xpt has no NA for character vars, so `""` in the PHUSE files = `NA` in mine. Handled in `compare.R`, not a real difference.
+
+The one difference I kept: **TRT01A** for 12 pts. They were randomised to high dose, but DM.ACTARM says low dose. The pilot ADSL sets TRT01A = TRT01P for everyone; I took ACTARM. Which one is right depends on how the SAP defines actual treatment, so its documented in `adam/adsl.R` rather than forced to match. ADAE isnt rederived yet, so the AE table takes its N per arm from the PHUSE ADSL to stay consistent with ADAE.
+
+Also found while doing this: 37 week 24 ADAS-Cog records come from a `RETRIEVAL` visit, all after treatment ended (30 of them AE dropouts). So some discontinued pts *were* followed up, and those values sit in the week 24 window that the MMRM uses. A retrieved-dropout analysis is on the list.
+
 ## Run it
 
 ```r
@@ -61,6 +82,8 @@ R/helpers.R          demographics table, AE comparison (risk diff, Fisher, BH), 
 scripts/prep_data.R  xpt -> rds, flags (SAFFL, TRTEMFL), recoding, runs the missing data analysis
 scripts/missing_data.R  MMRM, reference-based MI, tipping point grid
 tests/smoke.R        runs every output through shiny::testServer (GitHub Actions on each push)
+adam/                SDTM -> ADSL, ADQSADAS (admiral) + compare.R (diffdf vs PHUSE)
+tlf/                 CSR tables (rtables/tern), run_all.R, qc/qc_tlf.R double programming
 ```
 
 `prep_data.R` lives outside `R/` because Shiny sources every file in `R/` when the app starts.
@@ -71,7 +94,7 @@ tests/smoke.R        runs every output through shiny::testServer (GitHub Actions
 - BH q values control the false discovery rate across PTs within one comparison. The volcano plot is still for screening, not inference.
 - The Google font (Inter) needs internet. Offline it just falls back to the system font.
 - The MMRM uses residual df, not Kenward-Roger (Kenward & Roger 1997), so its CIs are a touch narrow.
-- Ideas: a patient-level swimmer plot, lab shift tables from ADLBC, and a TLF-style table page.
+- Ideas: a patient-level swimmer plot, lab shift tables from ADLBC, rederiving ADAE, and validating the missing data results against rbmi/mmrm.
 
 ## References
 
