@@ -31,4 +31,4 @@ ANCOVA (adjusted for baseline and pooled site)
 Missing week 24 values imputed by last observation carried forward (DTYPE = 'LOCF').
 ANCOVA: change ~ treatment + baseline + pooled site. Negative difference favours xanomeline.
 Source: ADQSADAS. Program: tlf/t_14_3_01.R
-Run: 2026-12-19 15:32 UTC | ADaM: PHUSE cdiscpilot01
+Run: 2026-12-19 15:50 UTC | ADaM: PHUSE cdiscpilot01

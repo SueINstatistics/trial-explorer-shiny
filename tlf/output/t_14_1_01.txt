@@ -14,4 +14,4 @@ Completers of week 24   60 (69.77%)        28 (33.33%)           30 (35.71%)    
 ITT: all randomized. Safety: received any study drug.
 Efficacy: safety population with baseline and >= 1 post-baseline ADAS-Cog and CIBIC+.
 Source: ADSL. Program: tlf/t_14_1_01.R
-Run: 2026-12-19 15:32 UTC | ADaM: PHUSE cdiscpilot01
+Run: 2026-12-19 15:50 UTC | ADaM: PHUSE cdiscpilot01
