@@ -3,7 +3,7 @@ Safety population
 
 ———————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 System organ class                                                     Placebo     Xanomeline Low Dose   Xanomeline High Dose      Total   
-  AEDECOD                                                               (N=86)           (N=84)                 (N=84)            (N=254)  
+  Preferred term                                                        (N=86)           (N=84)                 (N=84)            (N=254)  
 ———————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————————
 Subjects with at least one TEAE                                       65 (75.6%)       77 (91.7%)             76 (90.5%)        218 (85.8%)
 Total number of TEAEs                                                    281               412                   433               1126    
@@ -288,4 +288,4 @@ SOCIAL CIRCUMSTANCES
 Subjects are counted once per SOC and once per PT. Percentages use N per arm.
 Sorted by decreasing frequency in the total column.
 Source: ADAE, ADSL. Program: tlf/t_14_5_01.R
-Run: 2026-12-19 15:26 UTC | ADaM: PHUSE cdiscpilot01
+Run: 2026-12-19 15:32 UTC | ADaM: PHUSE cdiscpilot01
