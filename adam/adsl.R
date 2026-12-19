@@ -21,12 +21,22 @@ ex_ext <- ex |>
 # placebo has EXDOSE = 0, so "took study drug" = dose > 0 OR a placebo record
 took_drug <- expr((EXDOSE > 0 | (EXDOSE == 0 & str_detect(EXTRT, "PLACEBO"))))
 
+# last exposure record per subject: is its end date missing?
+ex_last <- ex_ext |>
+  filter(!!took_drug) |>
+  group_by(STUDYID, USUBJID) |>
+  slice_max(EXSTDTM, n = 1, with_ties = FALSE) |>
+  ungroup() |>
+  transmute(STUDYID, USUBJID, LASTEX_OPEN = is.na(EXENDTC))
+
 # ---- disposition ----
 ds_end <- ds |> filter(DSCAT == "DISPOSITION EVENT", DSDECOD != "SCREEN FAILURE")
 
 adsl <- dm |>
   filter(ARMCD != "Scrnfail") |>                     # randomised pts only (254)
   mutate(
+    # TRT01A from DM.ACTARM. QC finding: 12 pts randomised to high dose have ACTARM = low dose
+    # in DM, but the pilot ADSL sets TRT01A = TRT01P for everyone. kept ACTARM on purpose
     TRT01P = ARM, TRT01A = ACTARM,
     TRT01PN = case_when(ARM == "Placebo" ~ 0, ARM == "Xanomeline Low Dose" ~ 54,
                         ARM == "Xanomeline High Dose" ~ 81),
@@ -46,6 +56,11 @@ adsl <- dm |>
     order = exprs(EXENDTM, EXSEQ), mode = "last"
   ) |>
   derive_vars_dtm_to_dt(source_vars = exprs(TRTSDTM, TRTEDTM)) |>
+  # QC finding: when the last exposure record has no end date, the pilot ADSL uses the
+  # end of study date (RFENDTC) as TRTEDT, otherwise we'd stop at an earlier record
+  left_join(ex_last, by = c("STUDYID", "USUBJID")) |>
+  mutate(TRTEDT = if_else(LASTEX_OPEN %in% TRUE, as.Date(RFENDTC), TRTEDT)) |>
+  select(-LASTEX_OPEN) |>
   derive_var_trtdurd() |>                             # TRTDURD = TRTEDT - TRTSDT + 1
   # end of study status
   derive_vars_merged(

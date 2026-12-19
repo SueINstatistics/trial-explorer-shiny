@@ -46,33 +46,35 @@ adqs <- adqs |>
   ) |>
   derive_var_base(by_vars = by_param, source_var = AVAL, new_var = BASE) |>
   derive_var_chg() |>
-  derive_var_pchg()
+  derive_var_pchg() |>
+  # change is only defined after baseline (pilot ADaM leaves it blank on baseline rows)
+  mutate(CHG = if_else(AVISITN > 0, CHG, NA_real_), PCHG = if_else(AVISITN > 0, PCHG, NA_real_))
 
 # analysis flag: one record per subject x param x visit, closest to target day
-# (ties -> earlier day). this is the rule that de-duplicates the 2 double week 8 visits
+# (ties -> earlier day). this is the rule that de-duplicates the 2 double week 8 visits.
+# records with a missing item score still count (that's what the pilot ADaM does)
 adqs <- adqs |>
-  restrict_derivation(
-    derivation = derive_var_extreme_flag,
-    args = params(by_vars = exprs(STUDYID, USUBJID, PARAMCD, AVISITN),
-                  order = exprs(AWTDIFF, ADY, QSSEQ), new_var = ANL01FL, mode = "first"),
-    filter = !is.na(AVAL)
+  derive_var_extreme_flag(
+    by_vars = exprs(STUDYID, USUBJID, PARAMCD, AVISITN),
+    order = exprs(AWTDIFF, ADY, QSSEQ), new_var = ANL01FL, mode = "first"
   )
 
-# LOCF: for efficacy pts, every post-baseline visit that has no analysis record gets
-# the last analysis value carried forward (DTYPE = "LOCF"), as in the original analysis
-expected <- adsl |>
-  filter(EFFFL == "Y") |>
-  select(STUDYID, USUBJID) |>
-  cross_join(distinct(adqs, PARAMCD, PARAM)) |>
+# LOCF (total score only, like the original analysis): every subject with a baseline gets
+# weeks 8/16/24. a missing visit takes the chronologically LAST observed value before it
+# (QC finding: not the analysis-flagged one, e.g. a week 12 visit on day 83 inside the
+# week 8 window is what gets carried to week 16)
+expected <- adqs |>
+  filter(PARAMCD == "ACTOT", ABLFL == "Y") |>
+  distinct(STUDYID, USUBJID, PARAMCD, PARAM) |>
   cross_join(filter(windows, AVISITN > 0) |> select(AVISIT, AVISITN))
 
 locf <- adqs |>
-  filter(ANL01FL == "Y") |>
+  filter(PARAMCD == "ACTOT", !is.na(AVAL)) |>
   derive_locf_records(
     dataset_ref = expected,
     by_vars = by_param,
     analysis_var = AVAL,
-    order = exprs(AVISITN, AVISIT),
+    order = exprs(AVISITN, ADY),
     keep_vars = exprs(TRTP, TRTPN, SITEID, SITEGR1, AGE, AGEGR1, AGEGR1N, RACE, SEX,
                       ITTFL, EFFFL, COMP24FL, TRTSDT, TRTEDT, BASE, ADT, ADY)
   ) |>

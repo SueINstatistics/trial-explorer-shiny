@@ -6,7 +6,14 @@ library(diffdf)
 library(dplyr)
 library(haven)
 
-clean <- function(d) d |> zap_labels() |> zap_formats() |> as.data.frame()
+# xpt has no NA for character vars, so blanks in the PHUSE files = NA in mine.
+# also drop labels/formats/haven metadata so only values are compared
+strip <- function(x) { a <- attributes(x); attributes(x) <- a[names(a) %in% c("class", "levels")]; x }
+clean <- function(d) {
+  d <- as.data.frame(d)
+  d[] <- lapply(d, function(x) strip(if (is.character(x)) dplyr::na_if(trimws(x), "") else x))
+  d
+}
 
 # ---- ADSL ----
 off_adsl <- read_xpt("data/adsl.xpt") |> clean() |> rename(TRTDURD = TRTDUR)
