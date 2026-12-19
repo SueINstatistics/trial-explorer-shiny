@@ -28,4 +28,4 @@ Race, n (%)
 
 Continuous: n, mean (SD), median, min-max. Categorical: n (%).
 Source: ADSL. Program: tlf/t_14_1_02.R
-Run: 2026-12-19 15:50 UTC | ADaM: PHUSE cdiscpilot01
+Run: 2026-12-19 15:57 UTC | ADaM: derived in adam/
